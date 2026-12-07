@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign in | Adaptive Chameleon{% endblock %}
+
+{% block content %}
+<div class="login-shell">
+  <section class="login-aside">
+    <div class="login-brand">
+      <div class="brand-icon">AC</div>
+      <div>
+        <strong>Adaptive Chameleon</strong>
+        <span>Security Operations</span>
+      </div>
+    </div>
+    <div class="aside-copy">
+      <span class="eyebrow">Threat-aware authentication</span>
+      <h2>Protect every<br><em>sign-in attempt.</em></h2>
+      <p>Monitor suspicious activity and inspect captured login telemetry in a controlled local environment.</p>
+    </div>
+    <div class="system-status">
+      <span class="status-dot"></span>
+      System monitoring active
+    </div>
+  </section>
+
+  <section class="login-main">
+    <div class="login-card">
+      <div class="login-heading">
+        <span class="badge badge-success-soft">Protected portal</span>
+        <h1>Welcome back</h1>
+        <p>Enter your credentials to continue.</p>
+      </div>
+
+      {% if error %}
+      <div class="alert alert-danger login-alert">{{ error }}</div>
+      {% elif message %}
+      <div class="alert alert-{{ message_class or 'warning' }} login-alert">
+        {{ message }}
+        {% if attempt_number %}
+        <div class="attempt-progress mt-2">
+          {% for number in range(1, max_attempts + 1) %}
+          <span class="{{ 'active' if number <= attempt_number else '' }}"></span>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+
+      <form method="post" class="login-form">
+        <div class="field-group">
+          <label for="username">Username</label>
+          <div class="input-shell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21a8 8 0 0 0-16 0M12 13a5 5 0 1 0 0-10 5 5 0 0 0 0 10Z"/></svg>
+            <input id="username" type="text" name="username" value="{{ username or '' }}" placeholder="Enter your username" autocomplete="username" required autofocus>
+          </div>
+        </div>
+        <div class="field-group">
+          <div class="label-row">
+            <label for="password">Password</label>
+          </div>
+          <div class="input-shell">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <input id="password" type="password" name="password" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" id="passwordToggle" aria-label="Show password">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn login-submit" type="submit">
+          <span>Sign in</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+      </form>
+
+      <div class="secure-note">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+        Protected by adaptive authentication
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  <div class="modal fade" id="blockedModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content blocked-modal">
+        <button type="button" class="modal-close" data-bs-dismiss="modal" aria-label="Close">
+          <svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <div class="blocked-icon">
+          <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+        </div>
+        <h2>Repeated sign-in failures</h2>
+        <p>This failed attempt was recorded. Repeated failures are visible to the administrator in the monitoring dashboard.</p>
+        <button type="button" class="btn blocked-close" data-bs-dismiss="modal">Return to sign in</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    var passwordInput = document.getElementById('password');
+    var passwordToggle = document.getElementById('passwordToggle');
+    if (passwordInput && passwordToggle) {
+      passwordToggle.addEventListener('click', function () {
+        var visible = passwordInput.type === 'text';
+        passwordInput.type = visible ? 'password' : 'text';
+        passwordToggle.setAttribute('aria-label', visible ? 'Show password' : 'Hide password');
+      });
+    }
+
+    {% if show_blocked_modal %}
+    document.addEventListener('DOMContentLoaded', function () {
+      var modalEl = document.getElementById('blockedModal');
+      if (modalEl) {
+        var modal = new bootstrap.Modal(modalEl);
+        modal.show();
+      }
+    });
+    {% endif %}
+  </script>
+{% endblock %}

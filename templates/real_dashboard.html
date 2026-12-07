@@ -1,0 +1,249 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard | Adaptive Chameleon{% endblock %}
+
+{% block content %}
+<div class="portal-layout">
+  <aside class="portal-sidebar">
+    <a class="portal-brand" href="{{ url_for('dashboard') }}">
+      <span class="portal-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M3 9.5 12 4l9 5.5-9 5.5-9-5.5Z"/><path d="M7 12v4.5c2.8 2.2 7.2 2.2 10 0V12M21 10v6"/></svg>
+      </span>
+      <span><strong>Chameleon</strong><small>Security workspace</small></span>
+    </a>
+
+    <div class="portal-nav-label">WORKSPACE</div>
+    <nav class="portal-nav" aria-label="Dashboard navigation">
+      <a class="portal-nav-link active" href="{{ url_for('dashboard') }}">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="5" rx="2"/><rect x="13" y="10" width="8" height="11" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/></svg>
+        <span>Overview</span>
+      </a>
+      <a class="portal-nav-link" href="#attempts">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/><circle cx="8" cy="5" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg>
+        <span>Login attempts</span>
+        <span class="nav-count">{{ stats.total_attempts }}</span>
+      </a>
+      <a class="portal-nav-link" href="#sources">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>
+        <span>Sources</span>
+      </a>
+      <a class="portal-nav-link" href="{{ url_for('profile') }}">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span>Profile</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="sidebar-tip">
+        <span class="tip-icon">✦</span>
+        <strong>Stay curious.</strong>
+        <p>Every signal helps you understand the threat landscape.</p>
+      </div>
+      <a class="portal-nav-link logout-link" href="{{ url_for('admin_logout') }}">
+        <svg viewBox="0 0 24 24"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/></svg>
+        <span>Sign out</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="portal-content">
+    <header class="portal-topbar">
+      <label class="portal-search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 4 4"/></svg>
+        <input id="attemptSearch" type="search" placeholder="Search captured attempts..." aria-label="Search captured attempts">
+        <kbd>⌘ K</kbd>
+      </label>
+      <div class="topbar-actions">
+        <a class="icon-action notification-action" href="#attempts" aria-label="View captured attempts">
+          <svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+          {% if stats.total_attempts %}<span class="notification-dot"></span>{% endif %}
+        </a>
+        <a class="profile-chip" href="{{ url_for('profile') }}">
+          <span class="avatar-circle">{{ (profile.fullname or 'User')[:1] }}</span>
+          <span class="profile-chip-name">{{ profile.fullname or 'User' }}<small>Security analyst</small></span>
+          <svg class="chevron-icon" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></svg>
+        </a>
+      </div>
+    </header>
+
+    <main class="portal-dashboard">
+      <section class="welcome-row">
+        <div class="welcome-person">
+          <span class="welcome-avatar">{{ (profile.fullname or 'User')[:1] }}</span>
+          <div>
+            <p class="welcome-eyebrow">YOUR SECURITY OVERVIEW</p>
+            <h1>Hello, {{ (profile.fullname or 'Analyst').split(' ')[0] }} <span aria-hidden="true">✦</span></h1>
+            <p class="welcome-subtitle">Keep learning. Your monitoring workspace is ready.</p>
+          </div>
+        </div>
+        <div class="date-pill">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+          <span id="todayDate"></span>
+        </div>
+      </section>
+
+      <section class="portal-stats" aria-label="Monitoring statistics">
+        <article class="stat-tile stat-blue">
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8h8M8 12h8M8 16h5"/></svg>
+          </span>
+          <div><span class="stat-label">Failed sign-in attempts</span><strong>{{ stats.total_attempts }}</strong></div>
+          <span class="stat-arrow" aria-hidden="true">↗</span>
+        </article>
+        <article class="stat-tile stat-green">
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>
+          </span>
+          <div><span class="stat-label">Unique sources</span><strong>{{ stats.unique_ips }}</strong></div>
+          <span class="stat-arrow" aria-hidden="true">↗</span>
+        </article>
+        <article class="stat-tile stat-orange">
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 3v18M17 7H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+          </span>
+          <div><span class="stat-label">Usernames observed</span><strong>{{ stats.unique_usernames }}</strong></div>
+          <span class="stat-arrow" aria-hidden="true">↗</span>
+        </article>
+        <article class="stat-tile stat-purple">
+          <span class="stat-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></svg>
+          </span>
+          <div><span class="stat-label">Protection status</span><strong class="status-text">Active</strong></div>
+          <span class="stat-arrow" aria-hidden="true">✓</span>
+        </article>
+      </section>
+
+      {% if alert %}
+      <div class="portal-alert">
+        <span class="alert-pulse"></span>
+        <span>{{ alert }}</span>
+      </div>
+      {% endif %}
+
+      <section class="dashboard-grid">
+        <article class="portal-card attempts-card" id="attempts">
+          <div class="card-heading">
+            <div><h2>Recent login attempts</h2><p>Latest activity captured by your honeypot</p></div>
+            <a href="{{ url_for('export_dashboard_csv') }}" class="text-action">Export CSV <span>↗</span></a>
+          </div>
+          <div class="attempt-table-wrap">
+            <table class="attempt-table" id="attemptTable">
+              <thead><tr><th>TIME</th><th>SOURCE</th><th>USERNAME</th><th>STATUS</th><th>ATTEMPTS</th></tr></thead>
+              <tbody>
+                {% for record in records %}
+                <tr>
+                  <td class="table-time">{{ record.time.replace(' UTC', '') }}</td>
+                  <td><span class="source-address">{{ record.ip }}</span><small class="source-location">{{ record.location }}</small></td>
+                  <td class="table-username">{{ record.username or '(empty)' }}</td>
+                  <td><span class="attempt-status"><i></i>{{ record.status }}</span></td>
+                  <td><span class="attempt-count">{{ stats.attempts_by_ip.get(record.ip, 0) }}</span></td>
+                </tr>
+                {% else %}
+                <tr class="empty-row"><td colspan="5"><span class="empty-icon">⌁</span><strong>No failed sign-in attempts yet</strong><small>Recorded attempts will appear here when a sign-in fails.</small></td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% if records %}
+          <div class="card-footer-action">
+            <span>Showing {{ records|length }} most recent events</span>
+            <form method="post" action="{{ url_for('clear_dashboard_logs') }}" onsubmit="return confirm('Clear all captured login attempts?');">
+              <button type="submit" class="clear-action">Clear activity</button>
+            </form>
+          </div>
+          {% endif %}
+        </article>
+
+        <aside class="portal-card sources-card" id="sources">
+          <div class="card-heading">
+            <div><h2>Top sources</h2><p>Most active IP addresses</p></div>
+            <span class="sources-icon">◎</span>
+          </div>
+          {% if top_sources %}
+          <div class="source-list">
+            {% for ip, count in top_sources %}
+            <div class="source-item">
+              <div class="source-item-heading"><span>{{ ip }}</span><strong>{{ count }}</strong></div>
+              <div class="source-track"><span style="width: {{ ((count / top_sources[0][1]) * 100)|round|int }}%"></span></div>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="sources-empty"><span>◎</span><p>Source analysis will appear after the first captured attempt.</p></div>
+          {% endif %}
+          <div class="source-summary">
+            <span class="summary-dot"></span>
+            <span>Monitoring all incoming sign-in activity</span>
+          </div>
+        </aside>
+
+        <article class="portal-card activity-card">
+          <div class="card-heading">
+            <div><h2>Activity snapshot</h2><p>Failed sign-in attempts by username</p></div>
+            <span class="period-pill">All time <span>⌄</span></span>
+          </div>
+          {% if stats.attempts_by_username %}
+          <div class="activity-bars">
+            {% set max_username_attempts = stats.attempts_by_username.values()|max %}
+            {% for username, count in stats.attempts_by_username.items() %}
+            <div class="activity-bar-row">
+              <span>{{ username or '(empty)' }}</span>
+              <div class="activity-bar-track"><span style="width: {{ ((count / max_username_attempts) * 100)|round|int }}%"></span></div>
+              <strong>{{ count }}</strong>
+            </div>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="chart-empty">
+            <svg viewBox="0 0 240 88" aria-hidden="true"><path d="M8 72h224M8 48h224M8 24h224" /><path d="M12 64c24-3 29-34 55-29s31 27 54 15 34-28 55-18 25 21 52 4" class="chart-line"/></svg>
+            <p>Your activity insights will appear here.</p>
+          </div>
+          {% endif %}
+        </article>
+
+        <article class="portal-promo">
+          <div class="promo-orbit orbit-one"></div>
+          <div class="promo-orbit orbit-two"></div>
+          <span class="promo-label">ADAPTIVE CHAMELEON</span>
+          <div class="promo-copy">
+            <span class="promo-star">✦</span>
+            <h2>Observe.<br>Learn.<br><em>Stay ahead.</em></h2>
+            <p>Turn every signal into a smarter security insight.</p>
+          </div>
+          <div class="promo-graphic" aria-hidden="true">
+            <div class="promo-horizon"></div>
+            <div class="promo-mountain mountain-back"></div>
+            <div class="promo-mountain mountain-front"></div>
+            <div class="promo-person"><span></span></div>
+          </div>
+          <a href="{{ url_for('profile') }}" class="promo-link">View your profile <span>→</span></a>
+        </article>
+      </section>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var dateNode = document.getElementById('todayDate');
+    if (dateNode) {
+      dateNode.textContent = new Intl.DateTimeFormat(undefined, {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric'
+      }).format(new Date());
+    }
+
+    var search = document.getElementById('attemptSearch');
+    var table = document.getElementById('attemptTable');
+    if (search && table) {
+      search.addEventListener('input', function () {
+        var term = search.value.toLowerCase();
+        table.querySelectorAll('tbody tr:not(.empty-row)').forEach(function (row) {
+          row.hidden = !row.textContent.toLowerCase().includes(term);
+        });
+      });
+    }
+  }());
+</script>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}404 | Adaptive Chameleon{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height: calc(100vh - 200px);">
+  <div class="col-md-6 text-center">
+    <div class="panel p-5">
+      <div class="badge badge-danger-soft mb-3">404</div>
+      <h1 class="cyber-title">Page Not Found</h1>
+      <p class="muted mb-4">The requested resource is not available on this infrastructure.</p>
+      <a href="{{ url_for('root') }}" class="btn btn-info">Return to start</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
